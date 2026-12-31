@@ -36,11 +36,14 @@ ts() { date '+%Y-%m-%d %H:%M:%S %Z'; }
 
 # Canonical model + effort for all rigs (RIG_MODEL / RIG_EFFORT; override by
 # exporting either first). Sourced through $HOME like push-probe.sh below, so
-# this public repo names no host path. If it cannot be read, RIG_MODEL is unset
-# and `set -u` stops the run at the launch below, red, rather than on a
-# pinned model that goes stale (it read claude-opus-4-7 at high until
-# 2026-11-06).
-. "$HOME/dev/ops/tools/rig-model.sh"
+# this public repo names no host path. If it cannot be read the run stops here,
+# red, whatever the caller exported: there is no pinned model to fall back on (one
+# went stale here until 2026-11-06), and the file also strips the session's SSH
+# agent and claude.ai connectors.
+if ! . "$HOME/dev/ops/tools/rig-model.sh"; then
+  echo "$(ts) FATAL: cannot read ~/dev/ops/tools/rig-model.sh — no session started" >>"$LOG"
+  exit 1
+fi
 
 {
   echo "===== $(ts) START ichnograph-daily ====="
